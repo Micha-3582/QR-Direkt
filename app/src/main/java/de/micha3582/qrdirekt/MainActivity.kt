@@ -19,6 +19,8 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -56,6 +58,12 @@ class MainActivity : ComponentActivity() {
     private var torchView: View? = null
     private val torchBg = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x88000000.toInt()) }
     private lateinit var root: FrameLayout
+
+    // Android-Fotoauswahl: braucht keine Berechtigung, die App sieht nur das gewählte Bild
+    private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) handled = false else readImage(uri)
+    }
+    private var galleryView: View? = null
 
     private fun t(de: String, en: String) = Lang.t(this, de, en)
 
@@ -107,6 +115,7 @@ class MainActivity : ComponentActivity() {
         })
         root.addView(box, FrameLayout.LayoutParams(-1, -1))
         addGear()
+        addGalleryButton()
     }
 
     private fun startCamera() {
@@ -135,6 +144,7 @@ class MainActivity : ComponentActivity() {
             bottomMargin = dp(48)
         })
         addGear()
+        addGalleryButton()
 
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
@@ -190,6 +200,7 @@ class MainActivity : ComponentActivity() {
         // Sprache kann in den Einstellungen gewechselt worden sein
         hintView?.text = t("QR-Code in den Rahmen halten", "Hold the QR code inside the frame")
         torchView?.contentDescription = t("Taschenlampe", "Flashlight")
+        galleryView?.contentDescription = t("QR-Code aus Bild lesen", "Read QR code from image")
         if (!handled) bindCamera()
     }
 
@@ -317,6 +328,60 @@ class MainActivity : ComponentActivity() {
         root.addView(gear, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP or Gravity.END).apply {
             topMargin = dp(16); marginEnd = dp(16)
         })
+    }
+
+    /** Bild-Knopf oben in der Mitte: QR-Code aus einem vorhandenen Foto lesen. */
+    private fun addGalleryButton() {
+        val gallery = TextView(this).apply {
+            text = "🖼"
+            textSize = 24f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0x88000000.toInt())
+            }
+            contentDescription = t("QR-Code aus Bild lesen", "Read QR code from image")
+            setOnClickListener {
+                if (handled) return@setOnClickListener
+                handled = true // Kamera soll währenddessen nichts auslösen
+                try {
+                    pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                } catch (e: ActivityNotFoundException) {
+                    handled = false
+                    Toast.makeText(this@MainActivity, t("Keine Galerie gefunden", "No gallery found"), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        galleryView = gallery
+        root.addView(gallery, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(16)
+        })
+    }
+
+    private fun readImage(uri: Uri) {
+        handled = true
+        val image = try {
+            InputImage.fromFilePath(this, uri) // beachtet die Drehung des Fotos
+        } catch (e: Exception) {
+            imageFailed(t("Bild konnte nicht geöffnet werden", "Could not open the image"))
+            return
+        }
+        scanner.process(image)
+            .addOnSuccessListener { codes ->
+                val value = codes.firstOrNull { !it.rawValue.isNullOrEmpty() }?.rawValue
+                if (value == null) imageFailed(t("Kein QR-Code im Bild gefunden", "No QR code found in the image"))
+                else {
+                    lastValue = value
+                    frameView?.let { it.removeCallbacks(resetFrame); it.alpha = 0f }
+                    onScanned(value)
+                }
+            }
+            .addOnFailureListener { imageFailed(t("Bild konnte nicht gelesen werden", "Could not read the image")) }
+    }
+
+    private fun imageFailed(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        handled = false
     }
 
     private fun onScanned(value: String) {

@@ -24,6 +24,7 @@ So funktioniert es
 • Vertraute Domains: Im Zahnrad trägst du Seiten ein, die ohne Rückfrage direkt öffnen sollen (zum Beispiel deine eigene Smart-Home-Oberfläche). Auch ein Eintragen per QR-Code ist möglich.
 • Fremde Links fragen nach: Bei allem anderen siehst du zuerst die Domain und entscheidest, ob die Seite geöffnet wird. Ein Tipp auf „Immer öffnen“ merkt sich die Domain.
 • Kein Link? Dann zeigt die App den Inhalt als Text an, den du markieren und kopieren kannst.
+• Aus der Galerie: Lies QR-Codes auch aus Fotos und Screenshots.
 • Taschenlampe: Bei schlechtem Licht schaltest du mit einem Tipp das Licht ein.
 
 Datenschutz
@@ -55,6 +56,7 @@ How it works
 • Trusted domains: add sites in the settings (gear icon) that should open without asking, for example your own smart-home page. Adding a domain by scanning a QR code is also possible.
 • Unknown links ask first: you see the domain and decide whether to open it. Tap "Always open" to remember a domain.
 • Not a link? The app shows the content as text you can select and copy.
+• From your gallery: read QR codes from photos and screenshots, too.
 • Flashlight: switch on the light with one tap in poor lighting.
 
 Privacy

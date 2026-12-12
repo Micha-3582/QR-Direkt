@@ -5,6 +5,7 @@ Winzige Android-App zum Scannen von QR-Codes: Sie liest einen Code, öffnet den 
 ## Verhalten
 - **Vertraute Domain:** Der Link öffnet sofort ohne Rückfrage.
 - **Fremde https-Domain:** Es erscheint „Diese Seite öffnen?“ mit Domain und Link. Mit **Immer öffnen** wird die Domain als vertraut gemerkt.
+- **Aus Bild lesen:** Der Bild-Knopf oben in der Mitte öffnet die Fotoauswahl. Ein QR-Code auf einem Foto oder Screenshot wird genauso behandelt wie ein gescannter. Dafür ist keine zusätzliche Berechtigung nötig.
 - **Taschenlampe:** Das Taschenlampen-Symbol oben links schaltet bei schlechtem Licht das Licht ein (nur bei Geräten mit Blitz).
 - **Kein https-Link** (Text, WLAN, `http://` …): Der Inhalt wird als Text angezeigt, mit **Kopieren**.
 
